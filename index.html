@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>우리 반 명함 벽</title>
+  <style>
+    body { font-family: system-ui, "Malgun Gothic", sans-serif; background: #f6f8fa; color: #1f2328; margin: 0; }
+    header { text-align: center; padding: 40px 16px 8px; }
+    header p { color: #59636e; }
+    #wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;
+            max-width: 1080px; margin: 24px auto 48px; padding: 0 16px; }
+    .card { background: #fff; border: 1px solid #d1d9e0; border-radius: 12px; padding: 20px; }
+    .emoji { font-size: 2.4rem; }
+    .name { font-weight: 700; font-size: 1.15rem; margin: 8px 0 4px; }
+    .msg { color: #59636e; min-height: 3em; }
+    .links a { color: #0969da; margin-right: 12px; font-size: .95rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>우리 반 명함 벽</h1>
+    <p id="count">명함을 불러오는 중…</p>
+  </header>
+  <section id="wall"></section>
+  <script>
+    function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+    fetch('members.json')
+      .then(r => r.json())
+      .then(list => {
+        list = list.filter(m => m.by !== 'example');
+        document.getElementById('count').textContent = `지금까지 ${list.length}명이 명함을 붙였어요`;
+        const wall = document.getElementById('wall');
+        list.sort((a, b) => a.name.localeCompare(b.name, 'ko')).forEach(m => {
+          const c = el('article', 'card');
+          c.append(el('div', 'emoji', m.emoji), el('div', 'name', m.name), el('p', 'msg', m.message));
+          const links = el('div', 'links');
+          const gh = el('a', '', 'GitHub'); gh.href = 'https://github.com/' + encodeURIComponent(m.by); links.append(gh);
+          if (m.page && m.page.startsWith('https://')) { const p = el('a', '', '내 페이지'); p.href = m.page; links.append(p); }
+          c.append(links);
+          wall.append(c);
+        });
+      })
+      .catch(() => { document.getElementById('count').textContent = '명함을 불러오지 못했어요.'; });
+  </script>
+</body>
+</html>

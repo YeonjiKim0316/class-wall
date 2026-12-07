@@ -1,0 +1,23 @@
+name: 명함 검사
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: members 폴더의 JSON 형식 확인
+        run: |
+          for f in members/*.json; do
+            id=$(basename "$f" .json)
+            jq -e --arg id "$id" '
+              (.name|type=="string" and length>0) and
+              (.emoji|type=="string" and length>0) and
+              (.message|type=="string" and length>0 and length<=60) and
+              ((.page // "")|type=="string" and (.=="" or startswith("https://"))) and
+              .by==$id' "$f" > /dev/null \
+              || { echo "::error file=$f::name, emoji, message(60자 이내)를 채우고, page는 비우거나 https://로 시작하게, by는 파일 이름($id)과 같게 써 주세요"; exit 1; }
+          done
+          echo "모든 명함 파일이 올바릅니다"
